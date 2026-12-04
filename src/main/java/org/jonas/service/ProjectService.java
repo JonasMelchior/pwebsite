@@ -92,7 +92,7 @@ public class ProjectService {
             }
 
             String rawContent = Files.readString(mdFile);
-            String preprocessedContent = preprocessMarkdownContent(rawContent, "/projects/" + slug + "/assets/");
+            String preprocessedContent = preprocessMarkdownContent(rawContent, slug);
             Node document = parser.parse(preprocessedContent);
 
             YamlFrontMatterVisitor visitor = new YamlFrontMatterVisitor();
@@ -219,7 +219,7 @@ public class ProjectService {
         return trimmed;
     }
 
-    public static String preprocessMarkdownContent(String markdown, String assetBaseUrl) {
+    private String preprocessMarkdownContent(String markdown, String slug) {
         if (markdown == null) return "";
 
         // 1. Transform Obsidian Wiki-links ![[image.png|width]] or ![[image.png]]
@@ -231,7 +231,7 @@ public class ProjectService {
         while (wikiMatcher.find()) {
             String filename = wikiMatcher.group(1).trim();
             String width = wikiMatcher.group(2) != null ? wikiMatcher.group(2).trim() : null;
-            String assetUrl = assetBaseUrl + filename;
+            String assetUrl = "/projects/" + slug + "/assets/" + filename;
             
             String replacement;
             if (width != null && !width.isBlank()) {
@@ -246,7 +246,7 @@ public class ProjectService {
         String processed = sb.toString();
 
         // 2. Transform relative markdown image links ![alt](image.png) or ![alt](./image.png) -> ![alt](/projects/{slug}/assets/image.png)
-        processed = processed.replaceAll("!\\[([^\\]]*)\\]\\((?!https?://|/)(?:\\./)?([^)]+)\\)", "![$1](" + java.util.regex.Matcher.quoteReplacement(assetBaseUrl) + "$2)");
+        processed = processed.replaceAll("!\\[([^\\]]*)\\]\\((?!https?://|/)(?:\\./)?([^)]+)\\)", "![$1](/projects/" + slug + "/assets/$2)");
 
         return processed;
     }
