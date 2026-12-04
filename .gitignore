@@ -23,6 +23,7 @@ quarkus.log
 src/main/resources/application.properties
 !src/main/resources/application.properties.example
 !.mvn/wrapper/maven-wrapper.properties
+rsync.txt
 
 # External content directory
 content/
