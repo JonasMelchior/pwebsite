@@ -75,9 +75,11 @@ public class ProjectService {
     public Optional<Path> getDocumentPath(String slug, String filename) {
         Path projectDocDir = projectsDir.resolve(slug);
         String safeFilename = filename.replaceAll("[^a-zA-Z0-9._-]", "");
-        Path file = projectDocDir.resolve(safeFilename);
-        if (Files.exists(file) && Files.isRegularFile(file)) {
-            return Optional.of(file);
+        // Look in the project's assets/ subfolder first, then the project folder itself
+        for (Path file : List.of(projectDocDir.resolve("assets").resolve(safeFilename), projectDocDir.resolve(safeFilename))) {
+            if (Files.exists(file) && Files.isRegularFile(file)) {
+                return Optional.of(file);
+            }
         }
         return Optional.empty();
     }
